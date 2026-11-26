@@ -1,24 +1,24 @@
 import qualified Data.Map.Strict as M
 import Data.Monoid ((<>))
-import System.Exit ()
-import System.Process ()
+import System.Environment (getExecutablePath)
 import XMonad
 import qualified XMonad.Actions.CopyWindow as Copy
 import XMonad.Actions.Submap (submap)
-import XMonad.Hooks.DynamicLog ()
-import XMonad.Hooks.EwmhDesktops ( ewmh )
+import XMonad.Hooks.EwmhDesktops (ewmh)
 import XMonad.Hooks.StatusBar
-    ( withEasySB, statusBarProp, defToggleStrutsKey )
-import XMonad.Hooks.StatusBar.PP ()
-import XMonad.Layout.NoBorders ( smartBorders, noBorders )
-import XMonad.Layout.Spiral ( spiral )
-import XMonad.Prompt ()
-import qualified XMonad.StackSet as W
-import XMonad.Util.EZConfig ( mkKeymap )
-import qualified XMonad.Util.Hacks as Hacks
-import XMonad.Util.Run ( runInTerm )
-import System.Environment (getExecutablePath)
+  ( defToggleStrutsKey,
+    statusBarProp,
+    withEasySB,
+  )
+import XMonad.Layout.Accordion (Accordion (Accordion))
+import XMonad.Layout.NoBorders (noBorders, smartBorders)
+import XMonad.Layout.Renamed
+import XMonad.Layout.Spiral (spiral)
 import XMonad.Operations (restart)
+import qualified XMonad.StackSet as W
+import XMonad.Util.EZConfig (mkKeymap)
+import qualified XMonad.Util.Hacks as Hacks
+import XMonad.Util.Run (runInTerm)
 
 main :: IO ()
 main =
@@ -36,7 +36,35 @@ main =
               keys = myKeys
             }
 
-myLayout = smartBorders (spiral (5 / 6)) ||| noBorders Full
+myLayout = fullLayout ||| verticalAccordionLayout ||| horizontalAccordionLayout
+
+fullLayout = noBorders Full
+
+verticalAccordionLayout = Mirror horizontalAccordionLayout
+
+horizontalAccordionLayout = smartBorders Accordion
+
+windowSubmap conf =
+  mkSubmap
+    conf
+    ( ("<Escape>", return ())
+        : [ (key, action >> windowSubmap conf)
+          | (key, action) <-
+              [ ("w", sendMessage . JumpToLayout $ description fullLayout),
+                ("v", sendMessage . JumpToLayout $ description verticalAccordionLayout),
+                ("s", sendMessage . JumpToLayout $ description horizontalAccordionLayout),
+                -- moving
+                ("j", windows W.focusDown), -- %! Move focus to the next window
+                ("k", windows W.focusUp), -- %! Move focus to the previous window
+                ("S-j", windows W.swapDown), -- %! Swap the focused window with the next window
+                ("S-k", windows W.swapUp), -- %! Swap the focused window with the previous window
+                -- resizing the master/slave ratio
+                ("h", sendMessage Shrink), -- %! Shrink the master area
+                ("l", sendMessage Expand), -- %! Expand the master area
+                ("<F5>", setLayout $ XMonad.layoutHook conf) -- %!  Reset the layouts on the current workspace to default
+              ]
+          ]
+    )
 
 mkSubmap :: XConfig Layout -> [(String, X ())] -> X ()
 mkSubmap conf = submap . mkKeymap conf
@@ -46,26 +74,11 @@ myKeys conf =
   mkKeymap conf $
     [ ("M-s", spawn "dmenu_run"), -- %! Launch dmenu
       ("M-S-q", Copy.kill1), -- %! Close the focused window
-      ("M-<Space>", sendMessage NextLayout), -- %! Rotate through the available layout algorithms
       ("M-S-<Space>", setLayout $ XMonad.layoutHook conf), -- %!  Reset the layouts on the current workspace to default
       ("M-<F5>", io getExecutablePath >>= \exe -> restart exe True),
-
       -- move focus up or down the window stack
       ("M-<Tab>", windows W.focusDown), -- %! Move focus to the next window
       ("M-S-<Tab>", windows W.focusUp), -- %! Move focus to the previous window
-      ("M-j", windows W.focusDown), -- %! Move focus to the next window
-      ("M-k", windows W.focusUp), -- %! Move focus to the previous window
-      ("M-m", windows W.focusMaster), -- %! Move focus to the master window
-
-      -- modifying the window order
-      ("M-<Return>", windows W.swapMaster), -- %! Swap the focused window and the master window
-      ("M-S-j", windows W.swapDown), -- %! Swap the focused window with the next window
-      ("M-S-k", windows W.swapUp), -- %! Swap the focused window with the previous window
-
-      -- resizing the master/slave ratio
-      ("M-h", sendMessage Shrink), -- %! Shrink the master area
-      ("M-l", sendMessage Expand), -- %! Expand the master area
-
       -- floating layer support
       ("M-t", withFocused $ windows . W.sink), -- %! Push window back into tiling
 
