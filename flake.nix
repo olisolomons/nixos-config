@@ -56,7 +56,7 @@
 
         lenny = nixpkgs.lib.nixosSystem {
           inherit system;
-          specialArgs = { inherit inputs; };
+          specialArgs = { inherit inputs unstable; };
           modules = [
             { nixpkgs.overlays = overlays; }
             ./hosts/lenny/configuration.nix

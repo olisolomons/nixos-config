@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  unstable,
+  lib,
+  ...
+}:
 
 {
   imports = [
@@ -54,4 +59,9 @@
   boot.extraModprobeConfig = ''
     options snd_hda_intel power_save=0
   '';
+
+  environment.systemPackages = with unstable; [
+    wireguard-tools
+    proton-vpn
+  ];
 }
