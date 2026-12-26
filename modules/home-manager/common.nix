@@ -36,9 +36,9 @@
   programs.neovim = {
     enable = true;
     defaultEditor = true;
-    package = unstable.neovim-unwrapped;
+    # package = unstable.neovim-unwrapped;
     plugins =
-      (with unstable.vimPlugins; [
+      (with pkgs.vimPlugins; [
         telescope-nvim
         telescope-ui-select-nvim
         nvim-treesitter
@@ -47,7 +47,7 @@
         vim-sexp
         conjure
       ])
-      ++ (with unstable.vimPlugins.nvim-treesitter-parsers; [
+      ++ (with pkgs.vimPlugins.nvim-treesitter-parsers; [
         lua
         python
         java

@@ -50,5 +50,5 @@ nix flake update
 - **Unstable channel**: passed as `unstable` arg to home-manager modules via `extraSpecialArgs`. Neovim and its plugins come from `unstable`. Add `unstable` to module args to use it.
 - **Treesitter parsers**: managed by Nix (`auto_install = false`). Add parsers to the list in `modules/home-manager/common.nix`, from `unstable.vimPlugins.nvim-treesitter-parsers`.
 - **`useGlobalPkgs = true`**: HM uses the system's pkgs instance, so NixOS overlays (NUR, unstable) are available in HM modules without re-importing.
-- **adele-specific**: i3/lightdm, TeamViewer, prismlauncher, keybase, caffeine-ng.
+- **adele-specific**: i3/lightdm, prismlauncher, keybase, caffeine-ng.
 - **dell-xps-specific**: GNOME/GDM, bluetooth, Intel IPU6 camera, v4l2loopback virtual webcam, Zoom, Slack, custom i3-mode GNOME extension.
