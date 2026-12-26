@@ -4,6 +4,8 @@ version:            0.1.0.0
 
 executable xmonad
   main-is:          xmonad.hs
+  other-modules:    SexpLayout
+  hs-source-dirs:   .
   build-depends:    base
                   , xmonad
                   , xmonad-contrib

@@ -23,6 +23,7 @@ import qualified XMonad.StackSet as W
 import XMonad.Util.EZConfig (mkKeymap)
 import qualified XMonad.Util.Hacks as Hacks
 import XMonad.Util.Run (runInTerm)
+import XMonad.Layout.Decoration (ModifiedLayout)
 
 main :: IO ()
 main =
@@ -90,12 +91,12 @@ myKeys conf =
       ("M-S-<Tab>", windows W.focusUp), -- %! Move focus to the previous window
       -- floating layer support
       ("M-t", withFocused $ windows . W.sink), -- %! Push window back into tiling
-      ("M-w", windowSubmap conf),
       -- increase or decrease number of windows in the master area
       ("M-,", sendMessage (IncMasterN 1)), -- %! Increment the number of windows in the master area
       ("M-.", sendMessage (IncMasterN (-1))), -- %! Deincrement the number of windows in the master area
 
       -- ==== additional keys ====
+      ("M-w", windowSubmap conf),
       -- brightness
       ("M-z", brightnessSubmap conf),
       -- volume
