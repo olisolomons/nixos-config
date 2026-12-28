@@ -19,6 +19,8 @@
           xmonad-contrib
           containers
           process
+          tasty
+          tasty-hunit
         ]
       );
 

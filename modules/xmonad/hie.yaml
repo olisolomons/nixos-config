@@ -1,4 +1,8 @@
 cradle:
   cabal:
     - path: "./xmonad.hs"
-      component: "xmonad-config:executable:xmonad"
+      component: "xmonad-config:exe:xmonad"
+    - path: "./src/SexpLayout.hs"
+      component: "lib:xmonad-config"
+    - path: "./test/Spec.hs"
+      component: "xmonad-config:test:sexp-layout-test"

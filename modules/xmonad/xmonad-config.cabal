@@ -2,13 +2,34 @@ cabal-version:      3.0
 name:               xmonad-config
 version:            0.1.0.0
 
+library
+  exposed-modules:  SexpLayout
+  hs-source-dirs:   src
+  build-depends:    base
+                  , xmonad
+                  , xmonad-contrib
+                  , containers
+  default-language: Haskell2010
+
 executable xmonad
   main-is:          xmonad.hs
-  other-modules:    SexpLayout
   hs-source-dirs:   .
   build-depends:    base
                   , xmonad
                   , xmonad-contrib
                   , containers
                   , process
+                  , xmonad-config
+  default-language: Haskell2010
+
+test-suite sexp-layout-test
+  type:             exitcode-stdio-1.0
+  main-is:          Spec.hs
+  hs-source-dirs:   test
+  build-depends:    base
+                  , containers
+                  , xmonad
+                  , xmonad-config
+                  , tasty
+                  , tasty-hunit
   default-language: Haskell2010

@@ -24,6 +24,7 @@ import XMonad.Util.EZConfig (mkKeymap)
 import qualified XMonad.Util.Hacks as Hacks
 import XMonad.Util.Run (runInTerm)
 import XMonad.Layout.Decoration (ModifiedLayout)
+import SexpLayout(sexpLayout)
 
 main :: IO ()
 main =
@@ -45,7 +46,7 @@ myLayout =
   lessBorders (Combine Union Screen OnlyFloat)
     $ mkToggle (NBFULL ?? NOBORDERS ?? EOT)
       . avoidStruts
-    $ fullLayout ||| verticalAccordionLayout ||| horizontalAccordionLayout
+    $ SexpLayout.sexpLayout (fullLayout ||| verticalAccordionLayout ||| horizontalAccordionLayout)
 
 fullLayout = noBorders Full
 
