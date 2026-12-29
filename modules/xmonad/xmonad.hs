@@ -91,7 +91,7 @@ myKeys conf =
       -- brightness
       ("M-z", brightnessSubmap conf),
       -- volume
-      ("M-S-z", audioSubmap conf),
+      ("M-C-z", audioSubmap conf),
       -- mpris audio
       ("<XF86AudioPlay>", spawn "playerctl play-pause"),
       ("<XF86AudioStop>", spawn "playerctl stop"),
