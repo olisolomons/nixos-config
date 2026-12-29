@@ -4,14 +4,18 @@ import System.Environment (getExecutablePath)
 import XMonad
 import qualified XMonad.Actions.CopyWindow as Copy
 import XMonad.Actions.Submap (submap)
-import XMonad.Hooks.EwmhDesktops (ewmh)
+import XMonad.Hooks.EwmhDesktops (ewmh, ewmhFullscreen, setEwmhFullscreenHooks)
+import XMonad.Hooks.ManageDocks (avoidStruts)
 import XMonad.Hooks.StatusBar
   ( defToggleStrutsKey,
     statusBarProp,
     withEasySB,
   )
 import XMonad.Layout.Accordion (Accordion (Accordion))
-import XMonad.Layout.NoBorders (noBorders, smartBorders)
+import XMonad.Layout.LayoutModifier (ModifiedLayout)
+import XMonad.Layout.MultiToggle (EOT (..), Toggle (..), mkToggle, (??))
+import XMonad.Layout.MultiToggle.Instances (StdTransformers (..))
+import XMonad.Layout.NoBorders (Ambiguity (..), SmartBorder, With (Union), lessBorders, noBorders, smartBorders)
 import XMonad.Layout.Renamed
 import XMonad.Layout.Spiral (spiral)
 import XMonad.Operations (restart)
@@ -23,7 +27,7 @@ import XMonad.Util.Run (runInTerm)
 main :: IO ()
 main =
   xmonad $
-    ewmh $
+    setEwmhFullscreenHooks idHook idHook . ewmhFullscreen . ewmh $ -- tell apps that we support fullscreen without actually making them fill the screen when they request it. (Looking at you, firefox)
       withEasySB (statusBarProp "xmobar" (pure def)) defToggleStrutsKey $
         Hacks.javaHack $
           def
@@ -36,14 +40,18 @@ main =
               keys = myKeys
             }
 
-myLayout = fullLayout ||| verticalAccordionLayout ||| horizontalAccordionLayout
+myLayout =
+  lessBorders (Combine Union Screen OnlyFloat)
+    $ mkToggle (NBFULL ?? NOBORDERS ?? EOT)
+      . avoidStruts
+    $ fullLayout ||| verticalAccordionLayout ||| horizontalAccordionLayout
 
 fullLayout = noBorders Full
 
 verticalAccordionLayout = Mirror horizontalAccordionLayout
 
 horizontalAccordionLayout :: ModifiedLayout SmartBorder Tall Window
-horizontalAccordionLayout = smartBorders $ Tall 0 (3/100) (1/2)
+horizontalAccordionLayout = smartBorders $ Tall 0 (3 / 100) (1 / 2)
 
 windowSubmap conf =
   mkSubmap
@@ -62,7 +70,8 @@ windowSubmap conf =
                 -- resizing the master/slave ratio
                 ("h", sendMessage Shrink), -- %! Shrink the master area
                 ("l", sendMessage Expand), -- %! Expand the master area
-                ("<F5>", setLayout $ XMonad.layoutHook conf) -- %!  Reset the layouts on the current workspace to default
+                ("<F5>", setLayout $ XMonad.layoutHook conf), -- %!  Reset the layouts on the current workspace to default
+                ("f", sendMessage $ Toggle NBFULL)
               ]
           ]
     )
@@ -82,7 +91,6 @@ myKeys conf =
       -- floating layer support
       ("M-t", withFocused $ windows . W.sink), -- %! Push window back into tiling
       ("M-w", windowSubmap conf),
-
       -- increase or decrease number of windows in the master area
       ("M-,", sendMessage (IncMasterN 1)), -- %! Increment the number of windows in the master area
       ("M-.", sendMessage (IncMasterN (-1))), -- %! Deincrement the number of windows in the master area
