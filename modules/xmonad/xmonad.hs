@@ -42,7 +42,8 @@ fullLayout = noBorders Full
 
 verticalAccordionLayout = Mirror horizontalAccordionLayout
 
-horizontalAccordionLayout = smartBorders Accordion
+horizontalAccordionLayout :: ModifiedLayout SmartBorder Tall Window
+horizontalAccordionLayout = smartBorders $ Tall 0 (3/100) (1/2)
 
 windowSubmap conf =
   mkSubmap
@@ -74,13 +75,13 @@ myKeys conf =
   mkKeymap conf $
     [ ("M-s", spawn "dmenu_run"), -- %! Launch dmenu
       ("M-S-q", Copy.kill1), -- %! Close the focused window
-      ("M-S-<Space>", setLayout $ XMonad.layoutHook conf), -- %!  Reset the layouts on the current workspace to default
       ("M-<F5>", io getExecutablePath >>= \exe -> restart exe True),
       -- move focus up or down the window stack
       ("M-<Tab>", windows W.focusDown), -- %! Move focus to the next window
       ("M-S-<Tab>", windows W.focusUp), -- %! Move focus to the previous window
       -- floating layer support
       ("M-t", withFocused $ windows . W.sink), -- %! Push window back into tiling
+      ("M-w", windowSubmap conf),
 
       -- increase or decrease number of windows in the master area
       ("M-,", sendMessage (IncMasterN 1)), -- %! Increment the number of windows in the master area
