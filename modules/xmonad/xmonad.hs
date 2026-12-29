@@ -75,7 +75,7 @@ myKeys conf =
   mkKeymap conf $
     [ ("M-s", spawn "dmenu_run"), -- %! Launch dmenu
       ("M-S-q", Copy.kill1), -- %! Close the focused window
-      ("M-<F5>", io getExecutablePath >>= \exe -> restart exe True),
+      ("M-<F5>", restart "/run/current-system/sw/bin/xmonad-x86_64-linux" True),
       -- move focus up or down the window stack
       ("M-<Tab>", windows W.focusDown), -- %! Move focus to the next window
       ("M-S-<Tab>", windows W.focusUp), -- %! Move focus to the previous window
